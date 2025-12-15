@@ -1,0 +1,168 @@
+# ============================================
+# Form Field Extractor - Main Configuration
+# ============================================
+
+# Project Settings
+project:
+  name: "Form Field Extractor"
+  version: "1.0.0"
+  description: "Offline form field extraction using OCR"
+
+# Paths
+paths:
+  data_dir: "data"
+  raw_images_dir: "data/raw_images"
+  processed_images_dir: "data/processed_images"
+  output_dir: "data/output"
+  models_dir: "models"
+  logs_dir: "logs"
+
+# OCR Configuration
+ocr:
+  # Which OCR engine to use: paddle, easy, tesseract
+  default_engine: "paddle"
+  
+  # PaddleOCR settings
+  paddle:
+    lang: "en"  # en, ch, fr, de, etc.
+    use_angle_cls: true
+    use_gpu: false
+    det_db_thresh: 0.3
+    det_db_box_thresh: 0.5
+    rec_batch_num: 6
+  
+  # EasyOCR settings
+  easy:
+    lang_list: ["en"]
+    gpu: false
+    detector: true
+    recognizer: true
+    paragraph: false
+  
+  # Tesseract settings
+  tesseract:
+    lang: "eng"
+    config: "--oem 3 --psm 6"  # LSTM OCR, assume uniform block of text
+
+# Preprocessing Configuration
+preprocessing:
+  # Image enhancement
+  enhance:
+    denoise: true
+    sharpen: true
+    contrast: true
+  
+  # Deskewing
+  deskew:
+    enabled: true
+    angle_threshold: 0.5
+  
+  # Binarization
+  binarization:
+    method: "adaptive"  # adaptive, otsu, sauvola
+    block_size: 11
+    c: 2
+  
+  # Resizing
+  resize:
+    enabled: true
+    max_width: 2000
+    max_height: 3000
+    maintain_aspect_ratio: true
+
+# Layout Detection Configuration
+layout:
+  # Method: rule_based, detectron2, layoutlm
+  method: "rule_based"
+  
+  # Detectron2 settings (if using)
+  detectron2:
+    model_name: "COCO-Detection/faster_rcnn_R_50_FPN_3x"
+    confidence_threshold: 0.5
+  
+  # Rule-based detection
+  rule_based:
+    min_box_width: 50
+    min_box_height: 20
+    checkbox_size_range: [15, 40]
+
+# Field Extraction Configuration
+extraction:
+  # Key-value matching
+  key_value:
+    max_distance: 100  # pixels
+    direction: "right"  # right, below, left, above
+  
+  # Checkbox detection
+  checkbox:
+    method: "contour"  # contour, template
+    filled_threshold: 0.3  # 30% filled = checked
+  
+  # Field types to extract
+  field_types:
+    - "text"
+    - "number"
+    - "date"
+    - "checkbox"
+    - "signature"
+
+# Postprocessing Configuration
+postprocessing:
+  # Text cleaning
+  text_cleaning:
+    remove_extra_spaces: true
+    fix_common_ocr_errors: true
+    normalize_unicode: true
+  
+  # Validation
+  validation:
+    enabled: true
+    strict_mode: false
+  
+  # Output format
+  output:
+    format: "json"  # json, csv, excel
+    include_confidence: true
+    include_coordinates: true
+
+# Model Download Configuration
+models:
+  # Auto-download on first run
+  auto_download: true
+  
+  # Models to download
+  download_list:
+    - name: "paddle_ocr_en"
+      type: "ocr"
+      url: "auto"  # Will use PaddleOCR's download
+    - name: "easy_ocr_en"
+      type: "ocr"
+      url: "auto"
+    - name: "tesseract_eng"
+      type: "ocr"
+      url: "manual"  # Requires system installation
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+  rotation: "10 MB"
+  retention: "1 week"
+  colorize: true
+
+# Performance Configuration
+performance:
+  # Number of parallel workers
+  num_workers: 4
+  
+  # Batch processing
+  batch_size: 10
+  
+  # Memory management
+  max_image_size_mb: 50
+
+# Debug Configuration
+debug:
+  save_intermediate_results: true
+  visualize_detections: true
+  verbose: true
